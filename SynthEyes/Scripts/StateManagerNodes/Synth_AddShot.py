@@ -62,6 +62,7 @@ logger = logging.getLogger(__name__)
 if TYPE_CHECKING:
     from PrismCore import PrismCore
     from StateManager import StateManager
+    from PreviewPlayer_GL import PreviewPlayer_GL
     from Prism_SynthEyes_Functions import Prism_SynthEyes_Functions
 
 #   Global Colors
@@ -104,6 +105,7 @@ class Synth_AddShotClass(object):
 
         if not hasattr(self, "mediaChooser"):
             self.mediaChooser = ReadMediaDialog(self, self.core)
+            self.mediaChooser.resize(1500, 800)
 
         if not hasattr(self, "surveyViewer"):
             self.surveyViewer = SurveyImageViewer(self, self.synthFuncts)
@@ -1189,6 +1191,8 @@ class ReadMediaDialog(QDialog):
         self.core:PrismCore = core
 
         self.isValid = False
+        self.chooserGlPlayer = None
+
         self.setupUi()
 
 
@@ -1201,6 +1205,16 @@ class ReadMediaDialog(QDialog):
         import MediaBrowser
         self.w_browser = MediaBrowser.MediaBrowser(core=self.core)
         self.w_browser.headerHeightSet = True
+
+        player:PreviewPlayer_GL = self.w_browser.w_preview.mediaPlayer
+
+        if (getattr(self.w_browser, "projectBrowser", None) is None
+                and callable(getattr(player, "checkMediaTabActive", None))
+                and callable(getattr(player, "onTabChanged", None))):
+            self.chooserGlPlayer = player
+            player.checkMediaTabActive = self.isVisible
+            player.timer_cacheRescan.timeout.disconnect(player.checkRescan)
+            # player.timer_cacheRescan.timeout.connect(self.checkChooserPreviewRescan)
 
         ##   Disconnect native function of showing versionInfo, and connect to import the version
         ##   This is disabled unless the main code gets something connected to the ID table list widget
@@ -1256,6 +1270,35 @@ class ReadMediaDialog(QDialog):
         tip = ("Single-selection:  load the selected version into the State.")
         self.bb_main.setToolTip(tip)
 
+
+    #   Handles the Show Event for the Dialog
+    def showEvent(self, event):
+        super(ReadMediaDialog, self).showEvent(event)
+
+        player = self.chooserGlPlayer
+
+        if player:
+            player.onTabChanged(0)
+            if player.cacheRescanEnabled and player.MediaData.mediaFiles:
+                player.timer_cacheRescan.start(player.rescanIntervalMs)
+
+
+    #   Handles the Hide Event for the Dialog
+    def hideEvent(self, event):
+        super(ReadMediaDialog, self).hideEvent(event)
+
+        player = self.chooserGlPlayer
+        
+        if player:
+            player.timer_cacheRescan.stop()
+            player.onTabChanged(0)
+
+
+    #   Checks if the Chooser Preview needs to be Rescanned
+    # def checkChooserPreviewRescan(self):
+    #     if self.isVisible():
+    #         self.chooserGlPlayer.checkRescan()
+    
 
     #   Handles clicked buttons
     @err_catcher(name=__name__)
