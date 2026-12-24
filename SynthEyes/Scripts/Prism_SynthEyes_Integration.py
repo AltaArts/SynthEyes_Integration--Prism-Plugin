@@ -68,6 +68,8 @@ class Prism_SynthEyes_Integration(object):
         self.core = core
         self.plugin = plugin
 
+        self.useUserPrefs = True
+
         #   Sets Example Path
         if platform.system() == "Windows":
             self.examplePath = self.getSynthEyesPath() or "C:/Program Files/BorisFX/SynthEyes 2025.5"
