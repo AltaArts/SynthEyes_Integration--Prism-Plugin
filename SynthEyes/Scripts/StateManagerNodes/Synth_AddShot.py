@@ -103,9 +103,9 @@ class Synth_AddShotClass(object):
         self.synthFuncts:Prism_SynthEyes_Functions = getattr(self, "synthFuncts", self.core.appPlugin)
         self.synthEyes = self.synthFuncts.synthEyes
 
-        if not hasattr(self, "mediaChooser"):
-            self.mediaChooser = ReadMediaDialog(self, self.core)
-            self.mediaChooser.resize(1500, 800)
+        if not self.synthFuncts.mediaChooser:
+            self.synthFuncts.mediaChooser = ReadMediaDialog(self, self.core)
+            self.synthFuncts.mediaChooser.resize(1500, 800)
 
         if not hasattr(self, "surveyViewer"):
             self.surveyViewer = SurveyImageViewer(self, self.synthFuncts)
@@ -261,7 +261,7 @@ class Synth_AddShotClass(object):
     def getCurrentVersion(self) -> dict:
         '''Returns a context from the currently selected version in the MediaBrowser'''
         try:
-            self.mediaBrowser = self.mediaChooser.w_browser
+            self.mediaBrowser = self.synthFuncts.mediaChooser.w_browser
             self.mediaPlayer = self.mediaBrowser.w_preview.mediaPlayer
             return self.mediaBrowser.getCurrentVersion()
         
@@ -339,11 +339,9 @@ class Synth_AddShotClass(object):
         if result != "Yes":
             return False
 
-        currVersion = self.getCurrentVersion()
-
-        if currVersion:
+        if self.importData:
             #   Call the MediaWindow with the MediaId
-            requestResult = self.callMediaWindow(currVersion)
+            requestResult = self.callMediaWindow(self.importData)
         else:
             #   Just call without a MediaId
             requestResult = self.callMediaWindow()
@@ -497,7 +495,7 @@ class Synth_AddShotClass(object):
     @err_catcher(name=__name__)
     def callMediaWindow(self, itemData=None):
         #   Sets Objects
-        self.mediaBrowser = self.mediaChooser.w_browser
+        self.mediaBrowser = self.synthFuncts.mediaChooser.w_browser
         self.mediaPlayer = self.mediaBrowser.w_preview.mediaPlayer
 
         #   If passed itemData, navigate to the Media Item
@@ -505,10 +503,11 @@ class Synth_AddShotClass(object):
             try:
                 #   Navigate to the correct tab/table
                 self.mediaBrowser.navigateToEntity(itemData)
+
                 #   Get the item title
-                mediaId = (itemData.get("displayName")
+                mediaId = (itemData.get("identifier")
                         or itemData.get("mediaId")
-                        or itemData.get("identifier")
+                        or itemData.get("displayName")
                         )
 
                 #   Find and select the Identifier
@@ -523,9 +522,9 @@ class Synth_AddShotClass(object):
                 logger.debug("ERROR:  Unable to navigate to State's entity in the MediaBrowser")
 
         #   Connects clicked signal
-        self.mediaChooser.mediaSelected.connect(lambda selResult: self.setSelectedMedia(selResult))
+        self.synthFuncts.mediaChooser.mediaSelected.connect(lambda selResult: self.setSelectedMedia(selResult))
         #   Calls the MediaBrowser and receives result
-        result = self.mediaChooser.exec_()
+        result = self.synthFuncts.mediaChooser.exec_()
 
         #   If cancelled
         if result == QDialog.Rejected:
@@ -1292,12 +1291,6 @@ class ReadMediaDialog(QDialog):
         if player:
             player.timer_cacheRescan.stop()
             player.onTabChanged(0)
-
-
-    #   Checks if the Chooser Preview needs to be Rescanned
-    # def checkChooserPreviewRescan(self):
-    #     if self.isVisible():
-    #         self.chooserGlPlayer.checkRescan()
     
 
     #   Handles clicked buttons

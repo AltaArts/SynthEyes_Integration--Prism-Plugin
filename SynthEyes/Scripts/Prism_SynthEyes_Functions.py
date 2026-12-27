@@ -118,6 +118,8 @@ class Prism_SynthEyes_Functions(object):
         self.core = core
         self.plugin = plugin
 
+        self.mediaChooser = None
+
         self.synthEyes = None
         self.synthPath:str = None
         self.initSyPy3()
@@ -687,12 +689,10 @@ class Prism_SynthEyes_Functions(object):
         ss = self.core.getActiveStyleSheet()
         origin.setStyleSheet(ss["css"])
 
-		#   Resizes the StateManager Window
-        if hasattr(origin, 'resize'):
-            try:
-                origin.resize(900, 900)
-            except:
-                pass
+        #   Resize StateManager window
+        stateManagerWidth = 900
+        origin.originalWidth = stateManagerWidth // 2
+        origin.resize(stateManagerWidth, 900)
 
         origin.b_showImportStates.setStyleSheet("padding-left: 1px;padding-right: 1px;")
         origin.b_showExportStates.setStyleSheet("padding-left: 1px;padding-right: 1px;")
@@ -749,6 +749,7 @@ class Prism_SynthEyes_Functions(object):
         origin.b_addMesh.setText("Mesh")
         origin.horizontalLayout_3.insertWidget(3, origin.b_addMesh)
         origin.b_addMesh.clicked.connect(lambda: origin.createState("ImportMesh"))
+        origin.splitter.setSizes([1, 2])
 
         # Export Scene Button
         origin.b_exportScene = QPushButton(origin.w_CreateExports)
@@ -846,25 +847,6 @@ class Prism_SynthEyes_Functions(object):
     @err_catcher(name=__name__)
     def open_PrismSettings(self):
         self.core.prismSettings()
-
-
-
-    @err_catcher(name=__name__)
-    def testOne(self):
-        self.core.popup("IN TEST ONE")							#	TESTING
-
-
-
-    @err_catcher(name=__name__)
-    def testTwo(self):
-        self.core.popup("IN TEST TWO")							#	TESTING
-
-        # for action in self.synthEyes.Actions():
-        #     print(f"NAME: {action}\n"
-        #           f"{dir(action)}\n\n"
-        #           "********************")
-        # return
-
 
 
 
