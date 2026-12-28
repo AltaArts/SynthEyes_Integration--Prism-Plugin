@@ -353,6 +353,30 @@ class Prism_SynthEyes_Functions(object):
                 self.open_PrismSettings()
 
 
+    ###################################################
+    ##       Called From SynthEyes Prism Tools       ##   
+    ###################################################
+
+    @err_catcher(name=__name__)
+    def saveVersion(self):
+        self.core.saveScene()
+
+    @err_catcher(name=__name__)
+    def saveComment(self):
+        self.core.saveWithComment()
+
+    @err_catcher(name=__name__)
+    def open_ProjectBrowser(self):
+        self.core.projectBrowser()
+
+    @err_catcher(name=__name__)
+    def open_StateManager(self):
+        self.core.stateManager()
+
+    @err_catcher(name=__name__)
+    def open_PrismSettings(self):
+        self.core.prismSettings()
+
 
     #######################################
     ##             Helpers               ##   
@@ -825,32 +849,6 @@ class Prism_SynthEyes_Functions(object):
 
 
     ###################################################
-    ##       Called From SynthEyes Prism Tools       ##   
-    ###################################################
-
-    @err_catcher(name=__name__)
-    def saveVersion(self):
-        self.core.saveScene()
-
-    @err_catcher(name=__name__)
-    def saveComment(self):
-        self.core.saveWithComment()
-
-    @err_catcher(name=__name__)
-    def open_ProjectBrowser(self):
-        self.core.projectBrowser()
-
-    @err_catcher(name=__name__)
-    def open_StateManager(self):
-        self.core.stateManager()
-
-    @err_catcher(name=__name__)
-    def open_PrismSettings(self):
-        self.core.prismSettings()
-
-
-
-    ###################################################
     ##                  Synth Stuff                  ##
     ###################################################
 
@@ -1020,6 +1018,95 @@ class Prism_SynthEyes_Functions(object):
         except Exception as e:
             logger.warning(f"ERROR: Unable to Set Shot's Frame Count: {e}")
             return False
+
+
+    @err_catcher(name=__name__)
+    def getFPS(self, origin) -> float:
+        """Get scene framerate.
+        
+        Args:
+            origin: Originating object.
+        
+        Returns:
+            Frames per second.
+        """
+
+        try:
+            shot = self.synthEyes.Shots()[0]
+            fps_full = shot.Get("rate")
+            return round(fps_full, 2)
+        
+        except Exception as e:
+            logger.warning(f"ERROR: Unable to Get Scene Framerate: {e}")
+            return None
+
+
+    @err_catcher(name=__name__)
+    def setFPS(self, origin, fps:float) -> None:
+        """Set scene framerate.
+        
+        Args:
+            origin: Originating object.
+            fps: Frames per second to set.
+        """
+
+        self.core.popup("Be advised:<br><br>"
+                        "SynthEyes does not support setting the<br>"
+                        "framerate once a Scene-shot has been set.")
+
+        # try:
+        #     shot = self.synthEyes.Shots()[0]
+
+        #     with self.UNDO_BLOCK("Set Framerate"):
+        #         shot.Set("rate", float(fps))
+        
+        # except Exception as e:
+        #     logger.warning(f"ERROR: Unable to Set Scene Framerate: {e}")
+
+
+    @err_catcher(name=__name__)
+    def getResolution(self) -> list[int]:
+        """Get render resolution.
+        
+        Returns:
+            List of [width, height] in pixels.
+        """
+
+        try:
+            shot = self.synthEyes.Shots()[0]
+            width = shot.Get("width")
+            height = shot.Get("height")
+            return [int(width), int(height)]
+
+        except Exception as e:
+            logger.warning(f"ERROR: Unable to Get Scene Resolution: {e}")
+            return [None, None]
+
+
+    @err_catcher(name=__name__)
+    def setResolution(self, width:int = None, height:int = None) -> None:
+        """Set render resolution.
+        
+        Args:
+            width: Width in pixels. Defaults to None (unchanged).
+            height: Height in pixels. Defaults to None (unchanged).
+        """
+
+        self.core.popup("Be advised:<br><br>"
+                        "SynthEyes does not support setting the<br>"
+                        "resolution once a Scene-shot has been set.")
+        # try:
+        #     shot = self.synthEyes.Shots()[0]
+
+        #     with self.UNDO_BLOCK("Set Resolution"):
+        #         if width is not None:
+        #             shot.Set("width", width)
+        #         if height is not None:
+        #             shot.Set("height", height)
+
+        # except Exception as e:
+        #     logger.warning(f"ERROR: Unable to Set Scene Resolution: {e}")
+
 
 
     ###################
